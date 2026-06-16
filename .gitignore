@@ -1,0 +1,17 @@
+.env
+.env.local
+*.pyc
+__pycache__/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.mmdb
+data/cowrie/*.json
+.DS_Store
+*.log
+.cursor/
+canvases/
+agent-tools/
+agent-transcripts/
