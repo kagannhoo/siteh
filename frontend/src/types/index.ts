@@ -94,6 +94,14 @@ export interface SocStatus {
   sources: SourceStatus[];
 }
 
+export interface CollectResult {
+  collected: number;
+  skipped: number;
+  scanned: number;
+  summary: string;
+  by_source: Record<string, { new: number; skipped: number; message: string }>;
+}
+
 export interface LiveThreat {
   type: string;
   id?: number;

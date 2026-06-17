@@ -52,13 +52,14 @@ export function useWebSocket(onRefresh: () => void) {
   }, [onRefresh, pushLive, setWsConnected]);
 }
 
-export async function loadAllData() {
+export async function loadAllData(country?: string | null) {
   const store = useThreatStore.getState();
+  const filter = country ?? store.selectedCountry;
   store.setLoading(true);
   try {
     const [threats, mapData, stats, risk, soc, alerts, timeline] = await Promise.all([
-      fetchThreats(),
-      fetchMapData(),
+      fetchThreats(24, filter),
+      fetchMapData(24, filter),
       fetchDashboard(),
       fetchRisk(),
       fetchSocStatus(),

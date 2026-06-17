@@ -22,6 +22,13 @@ class CollectorResult:
     message: str = "ok"
 
 
+@dataclass
+class CollectorRunResult:
+    new: int = 0
+    skipped: int = 0
+    message: str = "ok"
+
+
 class BaseCollector(ABC):
     name: str = "base"
 
@@ -29,12 +36,12 @@ class BaseCollector(ABC):
     async def collect(self) -> CollectorResult:
         pass
 
-    async def run(self, db: AsyncSession) -> int:
+    async def run(self, db: AsyncSession) -> CollectorRunResult:
         from app.models.threat import ThreatEvent
 
         result = await self.collect()
         cutoff = datetime.now(timezone.utc) - timedelta(hours=DEDUP_WINDOW_HOURS)
-        count = 0
+        new = 0
         skipped = 0
 
         for event_data in result.events:
@@ -54,13 +61,14 @@ class BaseCollector(ABC):
             db.add(event)
             await db.flush()
             await db.refresh(event)
-            count += 1
+            new += 1
 
             payload = {
                 "type": "threat",
                 "id": event.id,
                 "source_ip": event.source_ip,
                 "source_country": event.source_country,
+                "source_country_code": event.source_country_code,
                 "attack_type": event.attack_type,
                 "risk_score": event.risk_score,
                 "severity": risk_to_severity(event.risk_score),
@@ -72,6 +80,6 @@ class BaseCollector(ABC):
 
         logger.info(
             "Collector %s: %d new, %d deduped — %s",
-            self.name, count, skipped, result.message,
+            self.name, new, skipped, result.message,
         )
-        return count
+        return CollectorRunResult(new=new, skipped=skipped, message=result.message)

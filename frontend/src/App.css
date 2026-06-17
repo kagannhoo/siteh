@@ -367,6 +367,72 @@ body,
   margin-bottom: 12px;
 }
 
+.country-ranking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.country-ranking-header h2 {
+  margin-bottom: 0;
+}
+
+.clear-filter {
+  font-size: 11px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.filter-active {
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.country-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.country-btn:hover {
+  background: var(--surface-2);
+}
+
+.country-btn.active {
+  background: var(--surface-2);
+  outline: 1px solid var(--accent);
+}
+
+.scan-feedback {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.scan-feedback.success {
+  background: #14532d33;
+  border: 1px solid #22c55e55;
+  color: #86efac;
+}
+
+.scan-feedback.info {
+  background: #1e3a5f33;
+  border: 1px solid #3b82f655;
+  color: #93c5fd;
+}
+
 .country-ranking ul {
   list-style: none;
   display: flex;

@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +16,6 @@ from app.websocket.manager import ws_manager
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/sources", tags=["sources"])
 
-# Sıra önemli: AbuseIPDB → IP listesi → Shodan/Censys zenginleştirme
 COLLECTORS = [
     AbuseIPDBCollector(),
     HoneypotCollector(),
@@ -66,21 +65,40 @@ async def sources_status() -> list[SourceStatus]:
 @router.post("/collect")
 async def trigger_collection(db: AsyncSession = Depends(get_db)) -> dict:
     set_enrichment_ips([])
-    total = 0
-    results = {}
+    total_new = 0
+    total_skipped = 0
+    by_source: dict[str, dict] = {}
+
     for collector in COLLECTORS:
-        count = await collector.run(db)
+        run_result = await collector.run(db)
         _last_run[collector.name] = datetime.now(timezone.utc)
-        _last_count[collector.name] = count
-        total += count
-        results[collector.name] = count
+        _last_count[collector.name] = run_result.new
+        total_new += run_result.new
+        total_skipped += run_result.skipped
+        by_source[collector.name] = {
+            "new": run_result.new,
+            "skipped": run_result.skipped,
+            "message": run_result.message,
+        }
 
     await db.commit()
 
-    if total > 0:
-        await ws_manager.broadcast({"type": "new_threats", "count": total})
+    if total_new > 0:
+        await ws_manager.broadcast({"type": "new_threats", "count": total_new})
 
-    return {"collected": total, "by_source": results}
+    return {
+        "collected": total_new,
+        "skipped": total_skipped,
+        "scanned": total_new + total_skipped,
+        "by_source": by_source,
+        "summary": (
+            f"{total_new} yeni kayıt, {total_skipped} atlandı (dedup)"
+            if total_skipped
+            else f"{total_new} yeni kayıt eklendi"
+            if total_new
+            else f"Yeni kayıt yok — {total_skipped} IP zaten veritabanında (son 1 saat)"
+        ),
+    }
 
 
 async def scheduled_collection() -> None:
@@ -89,10 +107,10 @@ async def scheduled_collection() -> None:
         total = 0
         for collector in COLLECTORS:
             try:
-                count = await collector.run(db)
+                run_result = await collector.run(db)
                 _last_run[collector.name] = datetime.now(timezone.utc)
-                _last_count[collector.name] = count
-                total += count
+                _last_count[collector.name] = run_result.new
+                total += run_result.new
             except Exception as exc:
                 logger.error("Scheduled collection failed for %s: %s", collector.name, exc)
         await db.commit()

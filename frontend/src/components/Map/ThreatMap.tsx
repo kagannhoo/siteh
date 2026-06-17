@@ -1,8 +1,10 @@
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { useEffect } from "react";
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import type { MapPoint } from "../../types";
 
 interface Props {
   points: MapPoint[];
+  flyTarget: { lat: number; lng: number; zoom: number } | null;
 }
 
 function riskColor(score: number): string {
@@ -16,7 +18,17 @@ function formatAttack(type: string): string {
   return type.replace(/_/g, " ");
 }
 
-export default function ThreatMap({ points }: Props) {
+function MapFlyTo({ target }: { target: { lat: number; lng: number; zoom: number } | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (target) {
+      map.flyTo([target.lat, target.lng], target.zoom, { duration: 1.2 });
+    }
+  }, [target, map]);
+  return null;
+}
+
+export default function ThreatMap({ points, flyTarget }: Props) {
   return (
     <MapContainer
       center={[20, 0]}
@@ -29,6 +41,7 @@ export default function ThreatMap({ points }: Props) {
         attribution='&copy; <a href="https://carto.com/">CARTO</a>'
         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
       />
+      <MapFlyTo target={flyTarget} />
       {points.map((p, i) => (
         <CircleMarker
           key={`${p.source_ip}-${i}`}

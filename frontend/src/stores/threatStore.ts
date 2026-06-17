@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type {
   Alert,
+  CollectResult,
   DashboardStats,
   LiveThreat,
   MapPoint,
@@ -19,6 +20,9 @@ interface ThreatState {
   alerts: Alert[];
   timeline: TimelinePoint[];
   liveFeed: LiveThreat[];
+  scanResult: CollectResult | null;
+  selectedCountry: string | null;
+  selectedCountryName: string | null;
   loading: boolean;
   wsConnected: boolean;
   setThreats: (threats: ThreatEvent[]) => void;
@@ -29,6 +33,8 @@ interface ThreatState {
   setAlerts: (alerts: Alert[]) => void;
   setTimeline: (timeline: TimelinePoint[]) => void;
   pushLive: (event: LiveThreat) => void;
+  setScanResult: (result: CollectResult | null) => void;
+  setSelectedCountry: (code: string | null, name?: string | null) => void;
   setLoading: (loading: boolean) => void;
   setWsConnected: (connected: boolean) => void;
 }
@@ -42,6 +48,9 @@ export const useThreatStore = create<ThreatState>((set) => ({
   alerts: [],
   timeline: [],
   liveFeed: [],
+  scanResult: null,
+  selectedCountry: null,
+  selectedCountryName: null,
   loading: true,
   wsConnected: false,
   setThreats: (threats) => set({ threats }),
@@ -53,6 +62,9 @@ export const useThreatStore = create<ThreatState>((set) => ({
   setTimeline: (timeline) => set({ timeline }),
   pushLive: (event) =>
     set((s) => ({ liveFeed: [event, ...s.liveFeed].slice(0, 30) })),
+  setScanResult: (scanResult) => set({ scanResult }),
+  setSelectedCountry: (selectedCountry, selectedCountryName = null) =>
+    set({ selectedCountry, selectedCountryName }),
   setLoading: (loading) => set({ loading }),
   setWsConnected: (wsConnected) => set({ wsConnected }),
 }));

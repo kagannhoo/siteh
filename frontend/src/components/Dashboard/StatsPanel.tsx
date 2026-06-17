@@ -8,6 +8,8 @@ interface Props {
   soc: SocStatus | null;
   alerts: import("../../types").Alert[];
   liveFeed: LiveThreat[];
+  scanResult: import("../../types").CollectResult | null;
+  selectedCountryName: string | null;
   wsConnected: boolean;
   onRefresh: () => void;
   onCollect: () => void;
@@ -25,6 +27,8 @@ export default function StatsPanel({
   soc,
   alerts,
   liveFeed,
+  scanResult,
+  selectedCountryName,
   wsConnected,
   onRefresh,
   onCollect,
@@ -64,6 +68,18 @@ export default function StatsPanel({
           <span className="stat-label">Aktif Kaynak</span>
         </div>
       </div>
+
+      {scanResult && (
+        <div className={`scan-feedback ${scanResult.collected > 0 ? "success" : "info"}`}>
+          {scanResult.summary}
+        </div>
+      )}
+
+      {selectedCountryName && (
+        <div className="scan-feedback info">
+          Harita filtresi: <strong>{selectedCountryName}</strong>
+        </div>
+      )}
 
       {liveFeed.length > 0 && (
         <section className="panel-section live-ticker">
