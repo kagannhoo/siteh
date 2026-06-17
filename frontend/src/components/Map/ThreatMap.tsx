@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import type { MapPoint } from "../../types";
+import { formatAttack } from "../../utils/attackLabels";
 
 interface Props {
   points: MapPoint[];
@@ -12,10 +13,6 @@ function riskColor(score: number): string {
   if (score >= 50) return "#f97316";
   if (score >= 25) return "#eab308";
   return "#22c55e";
-}
-
-function formatAttack(type: string): string {
-  return type.replace(/_/g, " ");
 }
 
 function MapFlyTo({ target }: { target: { lat: number; lng: number; zoom: number } | null }) {

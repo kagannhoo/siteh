@@ -17,6 +17,11 @@ class AttackType(str, Enum):
     SQL_INJECTION = "sql_injection"
     DDoS = "ddos"
     MALWARE = "malware"
+    EXPOSED_REDIS = "exposed_redis"
+    EXPOSED_RDP = "exposed_rdp"
+    EXPOSED_ELASTICSEARCH = "exposed_elasticsearch"
+    EXPOSED_DATABASE = "exposed_database"
+    EXPOSED_DOCKER = "exposed_docker"
     OTHER = "other"
 
 

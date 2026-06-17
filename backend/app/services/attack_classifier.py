@@ -35,8 +35,13 @@ PORT_ATTACK_MAP: dict[int, AttackType] = {
     3306: AttackType.SQL_INJECTION,
     1433: AttackType.SQL_INJECTION,
     5432: AttackType.SQL_INJECTION,
-    3389: AttackType.OTHER,
+    3389: AttackType.EXPOSED_RDP,
     445: AttackType.MALWARE,
+    6379: AttackType.EXPOSED_REDIS,
+    9200: AttackType.EXPOSED_ELASTICSEARCH,
+    27017: AttackType.EXPOSED_DATABASE,
+    2375: AttackType.EXPOSED_DOCKER,
+    5984: AttackType.EXPOSED_DATABASE,
 }
 
 
@@ -69,6 +74,14 @@ def classify_from_shodan_product(product: str | None) -> str | None:
         return AttackType.SQL_INJECTION.value
     if "apache" in p or "nginx" in p or "iis" in p:
         return AttackType.HTTP_PROBE.value
+    if "redis" in p:
+        return AttackType.EXPOSED_REDIS.value
+    if "elastic" in p or "kibana" in p:
+        return AttackType.EXPOSED_ELASTICSEARCH.value
+    if "mongo" in p:
+        return AttackType.EXPOSED_DATABASE.value
+    if "docker" in p:
+        return AttackType.EXPOSED_DOCKER.value
     return None
 
 

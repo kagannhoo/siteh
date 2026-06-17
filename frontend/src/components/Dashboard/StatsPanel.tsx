@@ -1,4 +1,5 @@
 import type { DashboardStats, LiveThreat, RiskAnalysis, SocStatus } from "../../types";
+import { formatAttack } from "../../utils/attackLabels";
 import AlertFeed from "./AlertFeed";
 import SourceHealth from "./SourceHealth";
 
@@ -14,11 +15,6 @@ interface Props {
   onRefresh: () => void;
   onCollect: () => void;
   loading: boolean;
-}
-
-function formatAttack(type: string | null): string {
-  if (!type) return "—";
-  return type.replace(/_/g, " ");
 }
 
 export default function StatsPanel({
@@ -115,7 +111,7 @@ export default function StatsPanel({
           <ul className="type-list">
             {Object.entries(stats.attacks_by_type)
               .sort(([, a], [, b]) => b - a)
-              .slice(0, 5)
+              .slice(0, 8)
               .map(([type, count]) => (
                 <li key={type}>
                   <span>{formatAttack(type)}</span>

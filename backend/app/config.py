@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     collector_interval_seconds: int = 300
     monitored_scope: str = "Global"
     monitored_scope_code: str = "GL"
+    shodan_global_search_enabled: bool = True
+    shodan_results_per_query: int = 20
+    shodan_enrichment_limit: int = 5
 
     @property
     def cors_origins(self) -> list[str]:
