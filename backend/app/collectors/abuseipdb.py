@@ -5,6 +5,7 @@ from pathlib import Path
 import aiohttp
 
 from app.collectors.base import BaseCollector, CollectorResult
+from app.collectors.helpers import threat_scope
 from app.collectors.pipeline import set_enrichment_ips
 from app.config import get_settings
 from app.models.schemas import ThreatEventCreate
@@ -59,11 +60,12 @@ class AbuseIPDBCollector(BaseCollector):
                     geo = await geo_service.lookup(ip)
                     attack_type = resolve_attack_type(abuse_categories=categories, port=22)
 
+                    scope, scope_code = threat_scope()
                     events.append(
                         ThreatEventCreate(
                             source_ip=ip,
-                            target_country="Turkey",
-                            target_country_code="TR",
+                            target_country=scope,
+                            target_country_code=scope_code,
                             source_country=geo.country,
                             source_country_code=country_code or geo.country_code,
                             latitude=geo.latitude,
@@ -141,11 +143,12 @@ class HoneypotCollector(BaseCollector):
 
                 geo = await geo_service.lookup(src_ip)
                 port = entry.get("dst_port", 22)
+                scope, scope_code = threat_scope()
                 events.append(
                     ThreatEventCreate(
                         source_ip=src_ip,
-                        target_country="Turkey",
-                        target_country_code="TR",
+                        target_country=scope,
+                        target_country_code=scope_code,
                         source_country=geo.country,
                         source_country_code=geo.country_code,
                         latitude=geo.latitude,

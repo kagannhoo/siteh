@@ -4,6 +4,7 @@ import logging
 import aiohttp
 
 from app.collectors.base import BaseCollector, CollectorResult
+from app.collectors.helpers import threat_scope
 from app.collectors.pipeline import get_enrichment_ips
 from app.config import get_settings
 from app.models.schemas import ThreatEventCreate
@@ -67,7 +68,13 @@ class ShodanCollector(BaseCollector):
         ports = data.get("ports", [])
         port = ports[0] if ports else None
         product = None
-        has_vulns = bool(data.get("vulns"))
+        vulns = data.get("vulns") or []
+        if isinstance(vulns, dict):
+            vuln_list = list(vulns.keys())[:5]
+            has_vulns = bool(vulns)
+        else:
+            vuln_list = list(vulns)[:5] if isinstance(vulns, list) else []
+            has_vulns = bool(vuln_list)
 
         for item in data.get("data", []):
             if item.get("port") == port or not product:
@@ -80,10 +87,11 @@ class ShodanCollector(BaseCollector):
         lat = data.get("latitude")
         lon = data.get("longitude")
 
+        scope, scope_code = threat_scope()
         return ThreatEventCreate(
             source_ip=ip,
-            target_country="Turkey",
-            target_country_code="TR",
+            target_country=scope,
+            target_country_code=scope_code,
             source_country=data.get("country_name"),
             source_country_code=country_code,
             latitude=lat,
@@ -99,7 +107,7 @@ class ShodanCollector(BaseCollector):
             data_source=DataSource.SHODAN.value,
             raw_data=json.dumps({
                 "ports": ports,
-                "vulns": list(data.get("vulns", {}).keys())[:5],
+                "vulns": vuln_list,
                 "product": product,
                 "org": data.get("org"),
             }),

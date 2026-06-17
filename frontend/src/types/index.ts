@@ -1,3 +1,5 @@
+export type Severity = "critical" | "high" | "medium" | "low";
+
 export interface ThreatEvent {
   id: number;
   source_ip: string;
@@ -10,6 +12,7 @@ export interface ThreatEvent {
   attack_type: string;
   port: number | null;
   risk_score: number;
+  severity?: Severity;
   data_source: string;
   abuse_confidence: number | null;
   created_at: string;
@@ -57,4 +60,48 @@ export interface SourceStatus {
   last_run: string | null;
   events_collected: number;
   message: string;
+}
+
+export interface Alert {
+  id: number;
+  severity: Severity;
+  source_ip: string;
+  source_country: string | null;
+  attack_type: string;
+  risk_score: number;
+  data_source: string;
+  created_at: string;
+  message: string;
+}
+
+export interface TimelinePoint {
+  hour: string;
+  count: number;
+  avg_risk: number;
+}
+
+export interface SocStatus {
+  platform: string;
+  mode: string;
+  uptime: string;
+  events_24h: number;
+  critical_24h: number;
+  events_last_hour: number;
+  active_sources: number;
+  total_sources: number;
+  collector_interval_seconds: number;
+  redis_connected: boolean;
+  sources: SourceStatus[];
+}
+
+export interface LiveThreat {
+  type: string;
+  id?: number;
+  source_ip: string;
+  source_country?: string | null;
+  attack_type: string;
+  risk_score: number;
+  severity: Severity;
+  data_source: string;
+  created_at?: string;
 }

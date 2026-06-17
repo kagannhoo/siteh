@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import TimelineChart from "./components/Charts/TimelineChart";
 import CountryRanking from "./components/Dashboard/CountryRanking";
 import StatsPanel from "./components/Dashboard/StatsPanel";
 import ThreatMap from "./components/Map/ThreatMap";
@@ -8,7 +9,8 @@ import { useThreatStore } from "./stores/threatStore";
 import "./App.css";
 
 export default function App() {
-  const { mapPoints, stats, risk, loading, wsConnected } = useThreatStore();
+  const { mapPoints, stats, risk, soc, alerts, timeline, liveFeed, loading, wsConnected } =
+    useThreatStore();
 
   const refresh = useCallback(() => {
     loadAllData();
@@ -32,6 +34,9 @@ export default function App() {
       <StatsPanel
         stats={stats}
         risk={risk}
+        soc={soc}
+        alerts={alerts}
+        liveFeed={liveFeed}
         wsConnected={wsConnected}
         onRefresh={refresh}
         onCollect={handleCollect}
@@ -39,11 +44,10 @@ export default function App() {
       />
       <main className="map-container">
         <ThreatMap points={mapPoints} />
-        {stats && (
-          <div className="map-overlay">
-            <CountryRanking countries={stats.attacks_by_country} />
-          </div>
-        )}
+        <div className="map-overlay">
+          <TimelineChart data={timeline} />
+          {stats && <CountryRanking countries={stats.attacks_by_country} />}
+        </div>
       </main>
     </div>
   );

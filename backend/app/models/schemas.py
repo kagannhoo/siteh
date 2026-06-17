@@ -1,6 +1,9 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
+
+from app.services.severity import risk_to_severity
 
 
 class ThreatEventCreate(BaseModel):
@@ -34,6 +37,11 @@ class ThreatEventOut(BaseModel):
     data_source: str
     abuse_confidence: int | None
     created_at: datetime
+
+    @computed_field
+    @property
+    def severity(self) -> str:
+        return risk_to_severity(self.risk_score)
 
     model_config = {"from_attributes": True}
 
@@ -69,3 +77,35 @@ class SourceStatus(BaseModel):
     last_run: datetime | None
     events_collected: int
     message: str
+
+
+class AlertOut(BaseModel):
+    id: int
+    severity: Literal["critical", "high", "medium", "low"]
+    source_ip: str
+    source_country: str | None
+    attack_type: str
+    risk_score: float
+    data_source: str
+    created_at: datetime
+    message: str
+
+
+class TimelinePoint(BaseModel):
+    hour: str
+    count: int
+    avg_risk: float
+
+
+class SocStatus(BaseModel):
+    platform: str
+    mode: str
+    uptime: str
+    events_24h: int
+    critical_24h: int
+    events_last_hour: int
+    active_sources: int
+    total_sources: int
+    collector_interval_seconds: int
+    redis_connected: bool
+    sources: list[SourceStatus]

@@ -28,6 +28,18 @@ export async function fetchSources() {
   return fetchJson<import("../types").SourceStatus[]>("/api/sources/status");
 }
 
+export async function fetchSocStatus() {
+  return fetchJson<import("../types").SocStatus>("/api/soc/status");
+}
+
+export async function fetchAlerts(hours = 24) {
+  return fetchJson<import("../types").Alert[]>(`/api/soc/alerts?hours=${hours}&min_severity=medium`);
+}
+
+export async function fetchTimeline(hours = 24) {
+  return fetchJson<import("../types").TimelinePoint[]>(`/api/soc/timeline?hours=${hours}`);
+}
+
 export async function triggerCollection() {
   const res = await fetch(`${API_BASE}/api/sources/collect`, { method: "POST" });
   if (!res.ok) throw new Error(`Collection failed: ${res.status}`);

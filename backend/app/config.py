@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     backend_cors_origins: str = "http://localhost:5173"
     collector_interval_seconds: int = 300
+    monitored_scope: str = "Global"
+    monitored_scope_code: str = "GL"
 
     @property
     def cors_origins(self) -> list[str]:

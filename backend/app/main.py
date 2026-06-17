@@ -5,7 +5,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import analysis, sources, threats
+from app.api.routes import analysis, soc, sources, threats
 from app.config import get_settings
 from app.db.database import init_db
 from app.websocket.manager import ws_manager
@@ -59,10 +59,18 @@ def create_app() -> FastAPI:
     app.include_router(threats.router, prefix="/api")
     app.include_router(analysis.router, prefix="/api")
     app.include_router(sources.router, prefix="/api")
+    app.include_router(soc.router, prefix="/api")
 
     @app.get("/api/health")
     async def health():
-        return {"status": "ok", "service": "siteh"}
+        from app.services.redis_bus import get_soc_metrics
+        metrics = await get_soc_metrics()
+        return {
+            "status": "ok",
+            "service": "siteh",
+            "mode": "global_soc",
+            "redis": metrics.get("redis", False),
+        }
 
     @app.websocket("/ws/threats")
     async def websocket_threats(websocket: WebSocket):

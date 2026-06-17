@@ -7,6 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.schemas import ThreatEventCreate
+from app.services.redis_bus import publish_event
+from app.services.severity import risk_to_severity
+from app.websocket.manager import ws_manager
 
 logger = logging.getLogger(__name__)
 
@@ -49,9 +52,24 @@ class BaseCollector(ABC):
 
             event = ThreatEvent(**event_data.model_dump())
             db.add(event)
+            await db.flush()
+            await db.refresh(event)
             count += 1
 
-        await db.flush()
+            payload = {
+                "type": "threat",
+                "id": event.id,
+                "source_ip": event.source_ip,
+                "source_country": event.source_country,
+                "attack_type": event.attack_type,
+                "risk_score": event.risk_score,
+                "severity": risk_to_severity(event.risk_score),
+                "data_source": event.data_source,
+                "created_at": event.created_at.isoformat() if event.created_at else None,
+            }
+            await publish_event(payload)
+            await ws_manager.broadcast(payload)
+
         logger.info(
             "Collector %s: %d new, %d deduped — %s",
             self.name, count, skipped, result.message,

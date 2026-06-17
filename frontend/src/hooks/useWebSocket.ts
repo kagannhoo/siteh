@@ -1,11 +1,22 @@
 import { useEffect, useRef } from "react";
 import { useThreatStore } from "../stores/threatStore";
-import { fetchDashboard, fetchMapData, fetchRisk, fetchThreats } from "./useThreatData";
+import {
+  fetchAlerts,
+  fetchDashboard,
+  fetchMapData,
+  fetchRisk,
+  fetchSocStatus,
+  fetchThreats,
+  fetchTimeline,
+} from "./useThreatData";
 
-const WS_URL = import.meta.env.VITE_WS_URL || `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`;
+const WS_URL =
+  import.meta.env.VITE_WS_URL ||
+  `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`;
 
 export function useWebSocket(onRefresh: () => void) {
   const setWsConnected = useThreatStore((s) => s.setWsConnected);
+  const pushLive = useThreatStore((s) => s.pushLive);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -22,7 +33,12 @@ export function useWebSocket(onRefresh: () => void) {
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "new_threats") onRefresh();
+          if (data.type === "threat") {
+            pushLive(data);
+            onRefresh();
+          } else if (data.type === "new_threats") {
+            onRefresh();
+          }
         } catch {
           // ignore
         }
@@ -33,23 +49,29 @@ export function useWebSocket(onRefresh: () => void) {
     return () => {
       wsRef.current?.close();
     };
-  }, [onRefresh, setWsConnected]);
+  }, [onRefresh, pushLive, setWsConnected]);
 }
 
 export async function loadAllData() {
   const store = useThreatStore.getState();
   store.setLoading(true);
   try {
-    const [threats, mapData, stats, risk] = await Promise.all([
+    const [threats, mapData, stats, risk, soc, alerts, timeline] = await Promise.all([
       fetchThreats(),
       fetchMapData(),
       fetchDashboard(),
       fetchRisk(),
+      fetchSocStatus(),
+      fetchAlerts(),
+      fetchTimeline(),
     ]);
     store.setThreats(threats);
     store.setMapPoints(mapData.points);
     store.setStats(stats);
     store.setRisk(risk);
+    store.setSoc(soc);
+    store.setAlerts(alerts);
+    store.setTimeline(timeline);
   } finally {
     store.setLoading(false);
   }

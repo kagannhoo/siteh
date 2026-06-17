@@ -159,6 +159,111 @@ body,
   color: var(--danger);
 }
 
+.critical-card {
+  border-color: var(--danger) !important;
+}
+
+.critical-card .stat-value {
+  color: var(--danger);
+}
+
+.uptime-badge {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: auto;
+  padding: 2px 6px;
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+
+.alert-feed ul,
+.live-ticker ul,
+.source-health ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alert-feed li,
+.live-ticker li {
+  font-size: 11px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border-radius: 6px;
+  border-left: 3px solid var(--border);
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.sev {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.sev-critical { background: #7f1d1d; color: #fca5a5; }
+.sev-high { background: #7c2d12; color: #fdba74; }
+.sev-medium { background: #713f12; color: #fde047; }
+.sev-low { background: #14532d; color: #86efac; }
+
+.alert-msg {
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.source-health li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.src-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.src-dot.on { background: var(--success); }
+.src-dot.off { background: var(--text-muted); }
+
+.src-name {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10px;
+  min-width: 72px;
+}
+
+.src-msg {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.timeline-chart {
+  margin-bottom: 16px;
+}
+
+.timeline-chart h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.map-overlay {
+  width: 300px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
 .risk-badge[data-trend="yükseliş"] {
   border-color: var(--danger);
   color: var(--danger);

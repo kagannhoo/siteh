@@ -1,84 +1,29 @@
 # SİTEH
 
-**S**iber **İ**stihbarat **T**ehdit **H**aritası
+**S**iber **İ**stihbarat **T**ehdit **H**aritası — Global SOC Platform
 
-Gerçek zamanlı siber tehdit görselleştirme platformu. AbuseIPDB, Shodan ve Censys verilerini birleştirerek dünya haritasında canlı tehdit analizi sunar.
+Gerçek zamanlı siber tehdit izleme ve görselleştirme platformu. AbuseIPDB, Shodan ve Censys verilerini birleştirerek dünya çapında tehditleri 7/24 izler, çok faktörlü risk skoru hesaplar ve SOC düzeyinde uyarı üretir.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.12+-blue.svg)
-![React](https://img.shields.io/badge/react-18-blue.svg)
+![SOC](https://img.shields.io/badge/mode-Global%20SOC-red.svg)
 
 ## Özellikler
 
-- **Gerçek veri** — AbuseIPDB blacklist, Shodan ve Censys çoklu kaynak doğrulama
-- **Çok faktörlü risk skoru** — itibar, port kritikliği, rapor hacmi, çoklu kaynak bonusu
-- **Akıllı sınıflandırma** — AbuseIPDB kategorileri + Shodan ürün + port analizi
-- **Canlı harita** — risk skoruna göre renkli saldırı noktaları
-- **WebSocket** — anlık veri güncelleme
-- **Dedup** — 1 saatlik pencerede tekrarlayan kayıtlar filtrelenir
+### Global Tehdit İzleme
+- AbuseIPDB, Shodan, Censys çoklu kaynak entegrasyonu
+- Dünya haritasında gerçek zamanlı saldırı kaynakları
+- Otomatik veri toplama (yapılandırılabilir aralık, varsayılan 5 dk)
+- WebSocket + Redis Pub/Sub ile canlı olay akışı
 
-## Hızlı Başlangıç
+### SOC Yetenekleri
+- **Uyarı seviyeleri:** critical / high / medium / low
+- **SOC dashboard:** 24s olay sayısı, kritik uyarılar, kaynak sağlığı
+- **Canlı akış:** WebSocket ile anlık tehdit bildirimleri
+- **Timeline:** Saatlik tehdit grafiği
+- **Çoklu kaynak doğrulama:** Aynı IP birden fazla kaynakta tespit edilirse risk artar
 
-### 1. Ortam dosyası
-
-```bash
-cp .env.example .env
-# .env dosyasına API anahtarlarınızı ekleyin
-```
-
-### 2. Docker ile çalıştır
-
-```bash
-docker compose up --build
-```
-
-- **Harita:** http://localhost:5173
-- **API:** http://localhost:8000/docs
-
-### 3. Lokal geliştirme
-
-```bash
-# Veritabanı
-docker compose up postgres redis -d
-
-# Backend
-cd backend
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-
-# Frontend
-cd frontend
-npm install
-npm run dev
-```
-
-## API Anahtarları
-
-| Değişken | Kaynak | Zorunlu |
-|----------|--------|---------|
-| `ABUSEIPDB_API_KEY` | [abuseipdb.com/account/api](https://www.abuseipdb.com/account/api) | Evet |
-| `SHODAN_API_KEY` | [account.shodan.io](https://account.shodan.io/) | Önerilen |
-| `CENSYS_API_TOKEN` | [platform.censys.io](https://platform.censys.io) → API Access | Önerilen |
-| `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com) | Hayır |
-
-> **Not:** Censys yeni Platform API tek token kullanır (`censys_...`). Ayrı secret gerekmez.
-
-## Mimari
-
-```
-AbuseIPDB (birincil) → IP listesi
-        ↓
-Shodan + Censys (zenginleştirme ve doğrulama)
-        ↓
-PostgreSQL + TimescaleDB
-        ↓
-FastAPI + WebSocket → React + Leaflet Harita
-```
-
-## Risk Skoru Modeli
-
+### Risk Motoru
 | Bileşen | Ağırlık |
 |---------|---------|
 | AbuseIPDB güven skoru | %35 |
@@ -87,16 +32,37 @@ FastAPI + WebSocket → React + Leaflet Harita
 | Çoklu kaynak doğrulaması | %15 |
 | Bilinen zafiyet | %5 |
 
-## Proje Yapısı
+## Hızlı Başlangıç
+
+```bash
+cp .env.example .env
+# API anahtarlarını .env dosyasına ekleyin
+
+docker compose up --build -d
+```
+
+- **SOC Dashboard:** http://localhost:5173
+- **API Docs:** http://localhost:8000/docs
+- **SOC Status:** http://localhost:8000/api/soc/status
+
+## API Anahtarları
+
+| Değişken | Zorunlu | Açıklama |
+|----------|---------|----------|
+| `ABUSEIPDB_API_KEY` | Evet | Birincil tehdit kaynağı |
+| `SHODAN_API_KEY` | Önerilen | Host zenginleştirme |
+| `CENSYS_API_TOKEN` | Önerilen | Platform API doğrulama |
+
+## Mimari
 
 ```
-siteh/
-├── backend/          # FastAPI, collectors, risk engine
-├── frontend/         # React + Leaflet
-├── data/cowrie/      # Honeypot log dizini (opsiyonel)
-├── SOURCES.md        # Kaynakça
-├── LICENSE           # MIT
-└── docker-compose.yml
+[AbuseIPDB] ──→ IP Pipeline ──→ [Shodan + Censys Zenginleştirme]
+                    ↓
+         PostgreSQL + TimescaleDB
+                    ↓
+         Redis Pub/Sub + FastAPI WebSocket
+                    ↓
+              React SOC Dashboard
 ```
 
 ## Geliştirici
@@ -105,8 +71,8 @@ siteh/
 
 ## Kaynakça
 
-Detaylı kaynak listesi için [SOURCES.md](SOURCES.md) dosyasına bakın.
+[SOURCES.md](SOURCES.md)
 
 ## Lisans
 
-MIT License — Copyright (c) 2026 Kağan. Detaylar için [LICENSE](LICENSE) dosyasına bakın.
+MIT License — Copyright (c) 2026 Kağan
